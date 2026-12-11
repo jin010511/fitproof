@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Your try-on — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div class="layout-two">
+  <div>
+    <div class="result-stage">
+      <img src="{{ url_for('main.result_image', tryon_id=record.id) }}" alt="You wearing {{ garment.brand }} {{ garment.name }} in size {{ size }}">
+    </div>
+    <p class="small" style="margin-top: 12px;">
+      {% if record.provider == 'clothsy' %}
+        This image was produced by the Clothsy AI try-on API and carries its machine-readable AI label.
+      {% else %}
+        Demo composite made locally without the try-on API — the banner on the image says so.
+      {% endif %}
+      Result URL inside the app is private to this record; the delete button removes the file.
+    </p>
+  </div>
+
+  <div>
+    <div class="product-head">
+      <div class="brandline">{{ garment.brand }}</div>
+      <h1>{{ garment.name }}</h1>
+      <div class="price">Size {{ size }}</div>
+    </div>
+
+    <dl class="kv">
+      <dt>Try-on</dt><dd>{{ record.provider }} · {{ record.latency_ms }} ms{% if record.credits %} · {{ record.credits }} credit{% endif %}</dd>
+      <dt>Generated</dt><dd>{{ record.created_at }}</dd>
+      <dt>Your photo</dt><dd class="mono">{{ record.person_hash[:12] }}… (hash only; the photo is not kept after processing)</dd>
+    </dl>
+
+    {% if fit and fit.per_size %}
+      <div class="panel">
+        <h3>Does it fit?</h3>
+        <div class="verdict">
+          <div>
+            <div class="label">Recommended</div>
+            <div class="size">{{ fit.recommended or '—' }}</div>
+          </div>
+          <div class="text">
+            {% if fit.recommended %}
+              You are trying {{ size }}. {% if size == fit.recommended %}That is the size the measurements pick.{% else %}The measurements pick {{ fit.recommended }}.{% endif %}
+              <br>Confidence: <strong>{{ fit.confidence }}</strong> ·
+              <span class="risk {{ fit.return_risk }}">{{ fit.return_risk }} return risk</span>
+            {% else %}
+              No size in this range fits these measurements.
+            {% endif %}
+          </div>
+        </div>
+        {% include "_fit_table.html" %}
+        {% if fit.notes %}
+          <ul class="notes">{% for note in fit.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="panel">
+        <h3>Does it fit?</h3>
+        <p class="sub">Add your measurements on the garment page and the same try-on comes with a size verdict.</p>
+      </div>
+    {% endif %}
+
+    <div class="panel">
+      <h3>Save this look</h3>
+      <p class="sub">Saves the image reference, the size and the fit verdict behind a share link.</p>
+      <form method="post" action="{{ url_for('main.save_look') }}">
+        <input type="hidden" name="tryon_id" value="{{ record.id }}">
+        <label class="field">
+          Name
+          <input type="text" name="title" maxlength="80" value="{{ garment.brand }} {{ garment.name }}, size {{ size }}">
+        </label>
+        <div class="actions">
+          <button class="btn" type="submit">Save to the lookbook</button>
+          <a class="btn ghost" href="{{ url_for('main.garment_detail', garment_id=garment.id) }}">Try another size</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Delete this photo</h3>
+      <p class="sub">Removes the result image from this app and marks the record deleted. Irreversible.</p>
+      <form method="post" action="{{ url_for('main.delete_tryon', tryon_id=record.id) }}">
+        <button class="btn danger" type="submit">Delete photo and result</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

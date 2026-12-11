@@ -1,0 +1,32 @@
+{% if fit and fit.per_size %}
+<table class="data">
+  <thead>
+    <tr>
+      <th>Size</th>
+      {% for landmark in garment.landmarks %}
+        <th>{{ landmark|capitalize }} ease</th>
+      {% endfor %}
+      <th>Verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for size in fit.per_size %}
+      <tr class="{% if fit.recommended == size.size %}chosen{% endif %}">
+        <td><strong>{{ size.size }}</strong></td>
+        {% for item in size.landmarks %}
+          <td class="num">
+            {{ '%+g'|format(item.ease_cm) }} cm
+            <span class="small">{{ item.body_cm }} → {{ item.garment_cm }}</span>
+          </td>
+        {% endfor %}
+        <td><span class="pill {{ size.verdict|replace(' ', '-') }}">{{ size.verdict }}</span></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="small" style="margin-top: 10px;">
+  Ease is the garment measured around, minus your body measured around. The row in green is the
+  recommended size. Target ease for {{ fit_target_labels[fit.preference] }}:
+  {{ fit_targets[fit.preference] }} cm.
+</p>
+{% endif %}

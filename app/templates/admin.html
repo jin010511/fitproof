@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Credit ledger — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<h1 style="font-family: var(--serif); font-size: 34px; margin: 0 0 6px;">Credit ledger</h1>
+<p class="small" style="margin-bottom: 26px;">
+  What the app actually spent at the try-on service. One row per finished live try-on, one row per
+  cache hit, one row per mock render. Nothing here is estimated.
+</p>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 30px;">
+  <div class="panel" style="margin: 0;">
+    <div class="small">Credits spent</div>
+    <div style="font-family: var(--serif); font-size: 34px;">{{ spent }}</div>
+    <div class="small">of {{ max_credits }} in this budget</div>
+  </div>
+  <div class="panel" style="margin: 0;">
+    <div class="small">Remaining</div>
+    <div style="font-family: var(--serif); font-size: 34px;">{{ remaining }}</div>
+    <div class="small">the app refuses to overspend</div>
+  </div>
+  <div class="panel" style="margin: 0;">
+    <div class="small">Successful try-ons stored</div>
+    <div style="font-family: var(--serif); font-size: 34px;">{{ tryons }}</div>
+    <div class="small">cache hits are not counted twice</div>
+  </div>
+  <div class="panel" style="margin: 0;">
+    <div class="small">Provider</div>
+    <div style="font-size: 17px; margin-top: 8px;">{{ provider }}</div>
+    <div class="small">{{ 'live API' if live else 'local demo renderer' }}</div>
+  </div>
+</div>
+
+<table class="data">
+  <thead>
+    <tr><th>When</th><th>Kind</th><th>Garment</th><th>Credits</th><th>Note</th></tr>
+  </thead>
+  <tbody>
+    {% for row in ledger %}
+      <tr>
+        <td class="num">{{ row.at }}</td>
+        <td><span class="pill {% if row.kind == 'tryon' %}fits{% elif row.kind == 'error' %}too-tight{% endif %}">{{ row.kind }}</span></td>
+        <td>{{ row.garment_id or '—' }}</td>
+        <td class="num">{{ row.credits }}</td>
+        <td class="small">{{ row.note }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="small">Nothing spent yet. Run a try-on from a garment page.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

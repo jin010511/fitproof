@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ garment.brand }} {{ garment.name }} — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div class="layout-two">
+  <div class="product-media">
+    <img src="{{ url_for('static', filename=garment.image) }}" alt="{{ garment.brand }} {{ garment.name }}">
+    <p class="small" style="margin: 16px 0 0;">
+      Illustration of a fictional garment. {{ garment.fabric }}, {{ garment.stretch }} stretch.
+    </p>
+  </div>
+
+  <div>
+    <div class="product-head">
+      <div class="brandline">{{ garment.brand }}</div>
+      <h1>{{ garment.name }}</h1>
+      <div class="price">£{{ garment.price_gbp }}</div>
+      <p class="product-desc">{{ garment.description }}</p>
+    </div>
+
+    <div class="panel">
+      <h3>1 · Your measurements</h3>
+      <p class="sub">In centimetres, measured around the body. They stay in your session, not in the database.</p>
+      <form method="post" action="{{ url_for('main.garment_fit', garment_id=garment.id) }}">
+        <div class="field-grid">
+          {% for landmark in garment.landmarks %}
+            <label class="field">
+              {{ landmark|capitalize }} (cm)
+              <input type="number" step="0.5" min="30" max="250" name="{{ landmark }}"
+                     value="{{ body.get(landmark, '') }}" placeholder="{{ '76' if landmark == 'waist' else '100' if landmark == 'hip' else '96' if landmark == 'chest' else '78' }}" required>
+            </label>
+          {% endfor %}
+          <label class="field">
+            Height (cm, optional)
+            <input type="number" step="1" min="130" max="220" name="height" value="{{ body.get('height', '') }}" placeholder="175">
+          </label>
+          <label class="field">
+            How you like it
+            <select name="preference">
+              {% for key, target in fit_targets.items() %}
+                <option value="{{ key }}" {% if preference == key %}selected{% endif %}>{{ fit_target_labels[key] }} ({{ target }} cm)</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Get the size verdict</button>
+          {% if summary %}<span class="badge soft">{{ summary }}</span>{% endif %}
+        </div>
+      </form>
+    </div>
+
+    {% if fit and not fit.ok and fit.problems %}
+      <div class="panel">
+        {% for problem in fit.problems %}<div class="flash error" style="margin-bottom:8px;">{{ problem }}</div>{% endfor %}
+      </div>
+    {% elif fit and fit.per_size %}
+      <div class="panel">
+        <h3>2 · The fit verdict</h3>
+        <p class="sub">From the brand's published measurements. Every number below can be checked by hand.</p>
+
+        <div class="verdict">
+          <div>
+            <div class="label">Recommended</div>
+            <div class="size">{{ fit.recommended or '—' }}</div>
+          </div>
+          <div>
+            <div class="text">
+              {% if fit.recommended %}
+                Size {{ fit.recommended }} at {{ fit_target_labels[fit.preference] }}.
+                <br>Confidence: <strong>{{ fit.confidence }}</strong> · return risk:
+                <span class="risk {{ fit.return_risk }}">{{ fit.return_risk }}</span>
+              {% else %}
+                No size in this range fits these measurements.
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% include "_fit_table.html" %}
+
+        {% if fit.notes %}
+          <ul class="notes">
+            {% for note in fit.notes %}<li>{{ note }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <p class="small" style="margin-top: 12px;">
+          Confidence is about the measurements, not the garment's look: high means the size wins by a
+          clear margin and nothing is tight. Return risk is a label from those same numbers — a
+          heuristic, not a prediction from return data.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>3 · See it on you</h3>
+        <p class="sub">
+          One clear photo, full length, facing the camera. The photo is re-encoded without metadata,
+          sent to the try-on service for this request, and stored only with the result so you can
+          delete it.
+        </p>
+        <form method="post" action="{{ url_for('main.create_tryon') }}" enctype="multipart/form-data">
+          <input type="hidden" name="garment_id" value="{{ garment.id }}">
+          {% for landmark in garment.landmarks %}
+            <input type="hidden" name="{{ landmark }}" value="{{ body.get(landmark, '') }}">
+          {% endfor %}
+          <input type="hidden" name="height" value="{{ body.get('height', '') }}">
+          <input type="hidden" name="preference" value="{{ preference }}">
+
+          <div class="upload">
+            <label class="field">
+              Your photo (JPEG or PNG, up to 4 MB)
+              <input type="file" name="photo" accept="image/jpeg,image/png" required>
+            </label>
+          </div>
+
+          <div class="field-grid" style="margin-top: 14px;">
+            <label class="field">
+              Size to try
+              <select name="size">
+                {% for size in garment.sizes %}
+                  <option value="{{ size.label }}" {% if fit.recommended == size.label %}selected{% endif %}>
+                    {{ size.label }}{% if fit.recommended == size.label %} — recommended{% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+
+          <div class="consent">
+            <label>
+              <input type="checkbox" name="adult" required>
+              I am an adult, and the person in this photo is me and has agreed to this.
+            </label>
+            <label>
+              <input type="checkbox" name="consent" required>
+              I agree that my photo is sent to the Clothsy AI try-on service to produce this image.
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit">Run the try-on{% if live %} · 1 credit{% endif %}</button>
+            {% if live %}
+              <span class="badge soft">{{ credits_left }} of {{ max_credits }} credits left</span>
+            {% else %}
+              <span class="badge mock">{{ provider_label }}</span>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <div class="panel">
+        <h3>2 · The fit verdict</h3>
+        <p class="sub">Add your measurements above and the app scores every size: the ease at each landmark, the recommended size, and why.</p>
+      </div>
+    {% endif %}
+
+    <div class="panel">
+      <h3>Size chart</h3>
+      <p class="sub">Garment measurements in centimetres, measured around.</p>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Size</th>
+            {% for landmark in garment.landmarks %}<th>{{ landmark|capitalize }}</th>{% endfor %}
+            {% if garment.sizes[0].length %}<th>Length</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for size in garment.sizes %}
+            <tr>
+              <td><strong>{{ size.label }}</strong></td>
+              {% for landmark in garment.landmarks %}<td class="num">{{ size[landmark] }}</td>{% endfor %}
+              {% if size.length %}<td class="num">{{ size.length }}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

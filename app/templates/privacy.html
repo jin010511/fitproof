@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px;">
+  <h1 style="font-family: var(--serif); font-size: 34px; margin: 0 0 18px;">Your photo, and what happens to it</h1>
+
+  <p>FitProof is a prototype. It is built to collect as little as possible and to be honest about the
+  little it collects.</p>
+
+  <h2 style="font-size: 20px; margin-top: 30px;">What you send</h2>
+  <ul style="color: var(--ink-soft);">
+    <li>A photo of yourself, which must be of an adult who has agreed to it — that is why the form asks you to confirm both before the button works.</li>
+    <li>Your measurements (chest, waist, hip, inseam, height) and your fit preference. These stay in your signed session cookie and are never written to the database.</li>
+  </ul>
+
+  <h2 style="font-size: 20px; margin-top: 30px;">What happens to the photo</h2>
+  <ul style="color: var(--ink-soft);">
+    <li>The file is re-encoded to JPEG on the server, which removes its metadata — including any GPS location a phone camera wrote into it.</li>
+    <li>It is resized to at most 1600 px on the long side and sent to the Clothsy AI try-on service only when you submit a try-on with your agreement. That service returns an image of you wearing the garment.</li>
+    <li>The photo itself is not kept after the request. The returned image is stored with the try-on record so the page can show it, and the <em>Delete photo and result</em> button removes it immediately.</li>
+    <li>Records are kept for up to {{ retention_days }} days for the purposes of the demo; deleting is always available before that.</li>
+    <li>Nothing is sent anywhere else. The app makes no other outbound requests.</li>
+  </ul>
+
+  <h2 style="font-size: 20px; margin-top: 30px;">What is not collected</h2>
+  <ul style="color: var(--ink-soft);">
+    <li>No account, no email address, no name.</li>
+    <li>No analytics, no third-party scripts, no advertising identifiers.</li>
+  </ul>
+
+  <h2 style="font-size: 20px; margin-top: 30px;">Images made with AI</h2>
+  <p style="color: var(--ink-soft);">
+    Every try-on image is generated, and is labelled as such in the interface. The Clothsy API also
+    embeds a machine-readable AI label in the image file. Do not present these images as unedited
+    photographs.
+  </p>
+
+  <p class="small" style="margin-top: 30px;">
+    Questions about this prototype: the repository's README lists a contact. If you are running this
+    yourself, replace this page with a policy that matches your deployment.
+  </p>
+</div>
+{% endblock %}

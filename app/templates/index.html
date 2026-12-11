@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>See it on you.<br>Know it fits.</h1>
+    <p>
+      Online shopping fails on two questions: what will this look like on me, and will it
+      actually fit. FitProof answers both — a virtual try-on on your own photo, and a size
+      verdict worked out from the brand's own measurements, not a guess.
+    </p>
+    <div class="actions">
+      <a class="btn" href="#collection">Browse the collection</a>
+      <a class="btn secondary" href="{{ url_for('main.privacy') }}">How your photo is handled</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div><b>Try-on, then the fit verdict</b>The image shows the garment; the numbers say whether the size works at the chest, waist, hip and inseam.</div>
+    </div>
+    <div class="hero-stat">
+      <div><b>Every size scored, not just one</b>You see the ease at each landmark for every size, so a size up is a decision you can check.</div>
+    </div>
+    <div class="hero-stat">
+      <div><b>One credit per try-on, never two</b>The same photo and garment are cached; the ledger shows exactly what was spent.</div>
+    </div>
+  </div>
+</section>
+
+{% if not live %}
+  <div class="setup-note">
+    <strong>Demo mode.</strong> No Clothsy API key is configured, so try-on images are a local
+    composite, labelled on the image itself. The fit verdict, the caching and the credit ledger all
+    run for real. Add <span class="mono">CLOTHSY_API_KEY</span> to switch to live try-ons.
+  </div>
+{% endif %}
+
+<section id="collection">
+  <h2>The collection</h2>
+  <div class="grid">
+    {% for garment in garments %}
+      <a class="card" href="{{ url_for('main.garment_detail', garment_id=garment.id) }}">
+        <div class="card-media">
+          <img src="{{ url_for('static', filename=garment.image) }}" alt="{{ garment.brand }} {{ garment.name }}">
+        </div>
+        <div class="card-body">
+          <span class="card-brand">{{ garment.brand }}</span>
+          <span class="card-name">{{ garment.name }}</span>
+          <div class="card-meta">
+            <span>{{ garment.type|capitalize }} · {{ garment.sizes|length }} sizes</span>
+            <span>£{{ garment.price_gbp }}</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if looks %}
+<section style="margin-top: 56px;">
+  <h2>Recent looks</h2>
+  <div class="grid">
+    {% for look in looks %}
+      <a class="card" href="{{ url_for('main.look', token=look.token) }}">
+        <div class="card-media">
+          <img src="{{ url_for('main.result_image', tryon_id=look.tryon_id) }}" alt="{{ look.title }}">
+        </div>
+        <div class="card-body">
+          <span class="card-brand">Saved look</span>
+          <span class="card-name">{{ look.title }}</span>
+          <div class="card-meta"><span>Size {{ look.size }}</span><span>Share link</span></div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

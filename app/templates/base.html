@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ brand_name }} — see it on you, know if it fits{% endblock %}</title>
+  <meta name="description" content="Virtual try-on with a measured fit verdict: see the garment on your photo and know the size that fits before you buy.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <strong>{{ brand_name }}</strong>
+      <span>Try-on &amp; fit</span>
+    </a>
+    <nav class="site-nav">
+      <a href="{{ url_for('main.index') }}">Collection</a>
+      <a href="{{ url_for('main.credits') }}">Credit ledger</a>
+      <a href="{{ url_for('main.privacy') }}">Privacy</a>
+      {% if live %}
+        <span class="badge live">Clothsy live · {{ credits_left }} credits left</span>
+      {% else %}
+        <span class="badge mock">Demo mode · no API key</span>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <span>{{ brand_name }} — a hackathon prototype. Brands, garments and measurement charts are fictional.</span>
+    <span>Images made with AI are labelled. Your photo is sent only to the try-on service, only when you agree.</span>
+  </footer>
+</body>
+</html>

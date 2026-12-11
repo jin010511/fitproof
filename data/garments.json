@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "updated": "2026-12-11",
+  "note": "Fictional brands and measurement charts, written for the demo. Circumference measurements are the garment measured all the way around, in centimetres, laid flat and doubled. Lengths are in centimetres.",
+  "fit_targets": {
+    "close": 2.0,
+    "regular": 7.0,
+    "relaxed": 13.0
+  },
+  "garments": [
+    {
+      "id": "northwind-oxford-shirt",
+      "name": "Oxford shirt",
+      "brand": "Northwind Apparel",
+      "type": "top",
+      "fabric": "Cotton oxford",
+      "stretch": "none",
+      "price_gbp": 78,
+      "image": "garments/northwind-oxford-shirt.png",
+      "colour": "#dfe3e8",
+      "description": "A straight-cut oxford with a soft collar. Cut generously through the body, so the fit decision is mostly about the chest.",
+      "landmarks": ["chest", "waist"],
+      "sizes": [
+        {"label": "S", "chest": 108, "waist": 104, "length": 74},
+        {"label": "M", "chest": 114, "waist": 110, "length": 76},
+        {"label": "L", "chest": 122, "waist": 118, "length": 78},
+        {"label": "XL", "chest": 130, "waist": 126, "length": 80}
+      ]
+    },
+    {
+      "id": "northwind-pleated-trousers",
+      "name": "Pleated wool trousers",
+      "brand": "Northwind Apparel",
+      "type": "bottom",
+      "fabric": "Wool flannel",
+      "stretch": "low",
+      "price_gbp": 120,
+      "image": "garments/northwind-pleated-trousers.png",
+      "colour": "#5c6672",
+      "description": "Single-pleat trousers with a high waist and a straight leg. The waist runs true; the hip is where a size up is usually needed.",
+      "landmarks": ["waist", "hip", "inseam"],
+      "sizes": [
+        {"label": "S", "waist": 78, "hip": 100, "inseam": 76},
+        {"label": "M", "waist": 84, "hip": 106, "inseam": 77},
+        {"label": "L", "waist": 92, "hip": 114, "inseam": 78},
+        {"label": "XL", "waist": 100, "hip": 122, "inseam": 79}
+      ]
+    },
+    {
+      "id": "atelier-nine-linen-dress",
+      "name": "Linen midi dress",
+      "brand": "Atelier Nine",
+      "type": "dress",
+      "fabric": "Washed linen",
+      "stretch": "none",
+      "price_gbp": 145,
+      "image": "garments/atelier-nine-linen-dress.png",
+      "colour": "#c8b6a6",
+      "description": "A sleeveless midi with a defined waist. Linen has no give, so the waist measurement decides the size.",
+      "landmarks": ["chest", "waist", "hip"],
+      "sizes": [
+        {"label": "XS", "chest": 92, "waist": 76, "hip": 100, "length": 118},
+        {"label": "S", "chest": 98, "waist": 82, "hip": 106, "length": 119},
+        {"label": "M", "chest": 104, "waist": 88, "hip": 112, "length": 120},
+        {"label": "L", "chest": 112, "waist": 96, "hip": 120, "length": 121}
+      ]
+    },
+    {
+      "id": "atelier-nine-ribbed-tee",
+      "name": "Ribbed knit tee",
+      "brand": "Atelier Nine",
+      "type": "top",
+      "fabric": "Cotton rib knit",
+      "stretch": "high",
+      "price_gbp": 45,
+      "image": "garments/atelier-nine-ribbed-tee.png",
+      "colour": "#2f3e4e",
+      "description": "A close-fitting rib tee. The knit stretches, so it can be worn with negative ease without pulling.",
+      "landmarks": ["chest", "waist"],
+      "sizes": [
+        {"label": "S", "chest": 96, "waist": 94, "length": 64},
+        {"label": "M", "chest": 102, "waist": 100, "length": 66},
+        {"label": "L", "chest": 110, "waist": 108, "length": 68},
+        {"label": "XL", "chest": 118, "waist": 116, "length": 70}
+      ]
+    },
+    {
+      "id": "field-fold-utility-jacket",
+      "name": "Cropped utility jacket",
+      "brand": "Field & Fold",
+      "type": "top",
+      "fabric": "Cotton canvas",
+      "stretch": "none",
+      "price_gbp": 165,
+      "image": "garments/field-fold-utility-jacket.png",
+      "colour": "#6b7256",
+      "description": "Boxy, cropped at the waist. Designed to be worn over a mid-layer, so the chest ease is already generous.",
+      "landmarks": ["chest", "waist"],
+      "sizes": [
+        {"label": "S", "chest": 112, "waist": 108, "length": 62},
+        {"label": "M", "chest": 118, "waist": 114, "length": 64},
+        {"label": "L", "chest": 126, "waist": 122, "length": 66},
+        {"label": "XL", "chest": 134, "waist": 130, "length": 68}
+      ]
+    },
+    {
+      "id": "field-fold-wide-leg-denim",
+      "name": "Wide-leg denim",
+      "brand": "Field & Fold",
+      "type": "bottom",
+      "fabric": "Rigid denim",
+      "stretch": "low",
+      "price_gbp": 95,
+      "image": "garments/field-fold-wide-leg-denim.png",
+      "colour": "#3b4a5a",
+      "description": "High-rise, wide leg, rigid denim. Denim relaxes about a centimetre at the waist after a day of wear.",
+      "landmarks": ["waist", "hip", "inseam"],
+      "sizes": [
+        {"label": "26", "waist": 66, "hip": 96, "inseam": 78},
+        {"label": "28", "waist": 71, "hip": 101, "inseam": 79},
+        {"label": "30", "waist": 76, "hip": 106, "inseam": 80},
+        {"label": "32", "waist": 81, "hip": 111, "inseam": 81}
+      ]
+    }
+  ]
+}

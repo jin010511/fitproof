@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ saved.title }} — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div class="layout-two">
+  <div class="result-stage">
+    {% if record and record.status == 'success' %}
+      <img src="{{ url_for('main.result_image', tryon_id=record.id) }}" alt="{{ saved.title }}">
+    {% else %}
+      <div class="flash error">This look's image was deleted.</div>
+    {% endif %}
+  </div>
+  <div>
+    <div class="product-head">
+      <div class="brandline">Saved look</div>
+      <h1>{{ saved.title }}</h1>
+      <div class="price">{{ garment.brand }} {{ garment.name }} · size {{ saved.size }}</div>
+    </div>
+
+    {% if saved.fit %}
+      <div class="panel">
+        <h3>The verdict behind this look</h3>
+        <dl class="kv">
+          <dt>Recommended size</dt><dd>{{ saved.fit.recommended or 'none in range' }}</dd>
+          <dt>Confidence</dt><dd>{{ saved.fit.confidence or '—' }}</dd>
+          <dt>Return risk</dt><dd><span class="risk {{ saved.fit.return_risk }}">{{ saved.fit.return_risk }}</span></dd>
+        </dl>
+        {% if saved.fit.notes %}
+          <ul class="notes">{% for note in saved.fit.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="panel">
+      <h3>Share</h3>
+      <p class="sub">Anyone with this link sees the look and the verdict, not your measurements.</p>
+      <div class="share-url">{{ request.url_root.rstrip('/') }}{{ url_for('main.look', token=saved.token) }}</div>
+      <div class="actions">
+        <a class="btn secondary" href="{{ url_for('main.garment_detail', garment_id=garment.id) }}">Open the garment</a>
+        <a class="btn ghost" href="{{ url_for('main.index') }}">Back to the collection</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; margin: 40px auto;">
+  <div class="panel">
+    <h3>{{ title }}</h3>
+    <p class="product-desc">{{ message }}</p>
+    {% if detail %}<p class="small mono">{{ detail }}</p>{% endif %}
+    <div class="actions">
+      <a class="btn" href="{{ url_for('main.index') }}">Back to the collection</a>
+      <a class="btn ghost" href="{{ url_for('main.credits') }}">Credit ledger</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
