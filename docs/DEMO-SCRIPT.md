@@ -1,5 +1,10 @@
 # Demo video shot list (1–3 minutes)
 
+> The video is made: `fitproof-demo-1080p.mp4`, 2:20, 1080p, English narration. The
+> narration actually spoken is in `docs/video/narration.md`, with the timings, and the
+> upload text is in `YOUTUBE.md`. This file is the plan it was made from; keep it for the
+> next recording.
+
 The rules cap the video at 1–3 minutes and say judges may not watch past 3:00. Plan for
 2:30 so nothing important lands after the cut.
 

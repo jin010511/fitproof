@@ -59,17 +59,43 @@ FLASK_APP=app python3 -m flask run --port 5055
 ## Tests
 
 ```bash
-python3 -m pytest tests -q          # 58 tests
+python3 -m pytest tests -q          # 60 tests
 PYTHONPATH=. python3 tools/smoke_test.py   # real HTTP journey, 14 checks
 ```
 
-What the 58 cover: the fit engine against hand-checked numbers (16), photo
+What the 60 cover: the fit engine against hand-checked numbers (16), photo
 validation and the EXIF strip (10), the API client against a fake transport
 including retry and idempotency behaviour (14), storage and ledger (4), and the
-routes end to end with the mock renderer (14).
+routes end to end with the mock renderer (16, including which garment image goes to
+the API).
 
-What they do not cover: a real call to the Clothsy API (needs the key), and the
-browser's rendering (needs a browser). Both are listed in `docs/USER-ACTIONS.md`.
+What they do not cover: a real call to the Clothsy API (needs the key) and the browser's
+rendering (needs a browser). Both were run by hand on 2026-12-16 and are reproducible with
+`tools/live_check.py` and `tools/capture_screenshots.py`.
+
+### Live runs, measured
+
+Six try-ons against the real API, one credit each, recorded in `/admin/credits`:
+17.5 s, 17.7 s, 18.0 s, 19.5 s, 19.7 s and 20.5 s. One photograph came back as
+`PERSON_PHOTO_REJECTED` and cost nothing. 94 of the 100 credits are left.
+
+Two things only the real service could teach, and what changed because of them:
+
+- a flat synthetic **figure** is not a shopper photo — the API rejects it, so the demo
+  uses synthetic model **photographs** (`app/static/demo/model*.png`);
+- a flat garment **illustration** is not a product photo — the catalogue now carries both
+  (`image` for the storefront and the demo composite, `photo` for the API upload).
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `tools/make_demo_assets.py` | garment illustrations and the synthetic figure |
+| `tools/smoke_test.py` | the shopper journey over real HTTP, demo mode, 14 checks |
+| `tools/live_check.py` | one real try-on through the app, then prints the health payload, the latency and the ledger |
+| `tools/capture_screenshots.py` | the five Devpost screenshots from the running app (`--live` for real try-ons) |
+| `tools/record_demo_video.py` | records the 1920×1080 walkthrough and writes the narration marks |
+| `tools/assemble_demo_video.py` | cuts, narrates and encodes the final mp4 |
 
 ## The fit verdict, precisely
 

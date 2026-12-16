@@ -89,13 +89,15 @@ class ClothsyProvider:
         person_jpeg: bytes,
         garment: dict,
         size: str,
-        garment_png: bytes,
+        garment_image: bytes,
+        garment_mime: str = "image/jpeg",
+        garment_filename: str = "garment.jpg",
         idempotency_key: str | None = None,
     ) -> RenderResult:
         started = time.monotonic()
         try:
             person = self.client.upload_image(person_jpeg, "image/jpeg", "shopper.jpg")
-            garment_upload = self.client.upload_image(garment_png, "image/png", f"{garment['id']}.png")
+            garment_upload = self.client.upload_image(garment_image, garment_mime, garment_filename)
             title = f"{garment['name']} · {garment['brand']} · size {size}"
             created = self.client.create_tryon(
                 person_image_id=person["id"],

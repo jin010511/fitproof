@@ -1,33 +1,40 @@
 # Screenshots
 
-The Devpost submission needs screenshots of the working project. They are not
-committed here because they must come from a real render of the running app on the
-machine or host you demo from.
+The five captures the Devpost submission uses. They were taken from the running app with a
+real Clothsy API key, so every try-on image in them came from the service, and the numbers
+in the ledger are the credits that were actually spent.
 
-## How to capture them (5 minutes)
+| File | Screen | What it shows |
+| --- | --- | --- |
+| `01-collection.png` | `/` | The hero line, the collection grid, the live badge ("Clothsy live · 94 credits left") |
+| `02-fit-verdict.png` | a garment after submitting measurements | Recommended size, confidence, return risk, the per-size ease table |
+| `03-try-on.png` | the result page | A real Clothsy try-on image, the size, "Does it fit?" |
+| `04-look.png` | a saved look | The share link and the verdict behind the look |
+| `05-credit-ledger.png` | `/admin/credits` | Credits spent, remaining, every ledger row including the rejected photo |
 
-1. Run the app locally:
+## How they were captured
 
-   ```bash
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   python3 tools/make_demo_assets.py
-   FLASK_APP=app python3 -m flask run --port 5055
-   ```
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt playwright && playwright install chromium
+export SECRET_KEY=any-long-random-string
+export CLOTHSY_API_KEY="clothsy_live_..."
+python3 tools/capture_screenshots.py --live --photo app/static/demo/model-b.png \
+    --garment northwind-oxford-shirt --size S
+```
 
-2. Open http://127.0.0.1:5055 and take these five, in order:
+Without `--live` the same script captures the same five screens in demo mode into a
+temporary data directory (a local composite with "not a Clothsy try-on" drawn into the
+image), which is the right choice before a key exists.
 
-   | File name to use | Screen | What it must show |
-   | --- | --- | --- |
-   | `01-collection.png` | `/` | The hero line, the collection grid, the demo-mode notice (or the live badge if a key is set) |
-   | `02-fit-verdict.png` | a garment after submitting measurements | Recommended size, confidence, return risk, per-size ease table |
-   | `03-try-on.png` | the result page | The try-on image, the size, "Does it fit?" |
-   | `04-look.png` | a saved look | The share link and the verdict behind the look |
-   | `05-credit-ledger.png` | `/admin/credits` | Credits spent, remaining, the ledger rows |
+A try-on that the data directory has already rendered is served from the content-hash
+cache, so re-capturing the same photo, garment and size costs no credit; a new combination
+spends one.
 
-3. If you have Playwright working locally, `python3 tools/capture_screenshots.py`
-   does all five automatically.
+## What may appear in a screenshot
 
-Use the synthetic figure in `app/static/demo/figure.png` for the try-on screenshots,
-or your own photo if you are comfortable publishing it. Do not publish anyone else's
-photo.
+- The synthetic model photographs in `app/static/demo/` (no real person) and the
+  fictional garments in `app/static/garments/`.
+- A photo hash such as `bc1c954d1e1…` — that is a SHA-256 prefix, not a person.
+
+Do not capture or publish anyone else's photo.

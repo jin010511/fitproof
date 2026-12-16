@@ -1,103 +1,90 @@
 # What only you can do (HackTheFashion Global'26)
 
-Deadline: **2027-01-01 07:00 KST** (Dec 31, 22:00 UTC). The code, tests, demo assets
-and submission text are done; the items below need your Devpost account, your Google
-form, your API key, your face or your browser.
+Deadline: **2027-01-01 07:00 KST** (Dec 31, 22:00 UTC).
 
-Suggested order, with the API-key waiting time in mind.
+Status on 2026-12-16: the code, the live API runs, the screenshots and the 2:20 English
+video are done. Six live try-ons have been rendered and recorded in the ledger;
+94 of the 100 credits are left. What remains needs your YouTube account and your Devpost
+account.
 
 | # | Task | When | Time |
 | --- | --- | --- | --- |
-| 1 | Join the hackathon on Devpost (student) | today | 2 min |
-| 2 | Request the Clothsy API key via the Google form | today — it takes 24–96 h | 5 min |
-| 3 | Run the app locally in demo mode and click through it | today | 15 min |
-| 4 | When the key arrives: set it, run 2–3 live try-ons, check the ledger | day the key lands | 20 min |
-| 5 | Deploy publicly (Render + disk) or prepare the local build for testing access | same day | 40 min |
-| 6 | Take the five screenshots | after 4 | 10 min |
-| 7 | Record the 1–3 minute video and upload it public on YouTube | after 5 | 60 min |
-| 8 | Fill the Devpost form and submit | 2 days before the deadline | 20 min |
+| 1 | Upload `fitproof-demo-1080p.mp4` to YouTube as **Public** with the text in `YOUTUBE.md` | now | 10 min |
+| 2 | Join the hackathon on Devpost (student — the rules exclude companies, not students) | now | 2 min |
+| 3 | Fill the Devpost form from `SUBMISSION.md` and paste the video URL | after 1 | 20 min |
+| 4 | Optional: deploy publicly for the "testing access" field | before the deadline | 40 min |
+| 5 | Ask the organisers which prize table is right (see the bottom of this file) | before the deadline | 2 min |
 
-## 1. Join
+## 1 · YouTube
 
-https://hackthefashion-global-26.devpost.com/ → **Join Hackathon**. You are a student,
-which is the eligibility condition; the rules exclude companies, not students.
+The file is `fitproof-demo-1080p.mp4` (1920×1080, H.264/AAC, 2:20, English narration, no
+music, no third-party logos). Upload it, set **Public**, and copy the watch URL into
+`SUBMISSION.md` → *Try it out* → *Video*. Title, description, tags and chapters are in
+`YOUTUBE.md`, ready to paste.
 
-## 2. API key
+Unlisted and private do not satisfy the rule: the organisers ask for a public video on
+YouTube or Vimeo.
 
-Form: https://forms.gle/2vWGy3oZnfDJRQwv8
+## 2 · Devpost
 
-- One team, one key, **100 try-ons**, delivered by email within 24–96 hours.
-- The key is a bearer secret: never commit it, never put it in the browser.
-- If it ever lands in a commit, ask the organisers for a new key and remove it from
-  history before submitting.
+https://hackthefashion-global-26.devpost.com/ → **Join Hackathon**, then *Submit*.
 
-Where it goes:
+Fields and where each value comes from:
+
+| Field | Value |
+| --- | --- |
+| Project name | FitProof |
+| Elevator pitch | A virtual try-on that also tells you, size by size, whether the garment will actually fit — and shows the arithmetic. |
+| Track | Try-On Commerce |
+| Video demo | the YouTube URL from step 1 |
+| Repository | https://github.com/jin010511/fitproof (public, MIT) |
+| Try it out / demo URL | optional: a deployed URL, or leave the repository as the build |
+| Built with | flask, jinja, python, pillow, sqlite, requests, clothsy-ai-tryon-api, pytest, css |
+| Screenshots | `screenshots/01-collection.png` … `05-credit-ledger.png` |
+
+The long description sections (Inspiration → What's next) are in `SUBMISSION.md`, in the
+order Devpost asks for them.
+
+## 3 · Deploying (optional)
+
+`docs/DEPLOY.md` has the Render recipe: a web service, a 1 GB disk at `/data`, and the
+environment variables. Two things to know before putting it on a public URL:
+
+- the app has **no login**, so anyone with the URL can spend the remaining 94 credits.
+  Set `MAX_CREDITS` to a number you are willing to lose, and keep an eye on
+  `/admin/credits`;
+- `/admin/credits` should not stay public on a long-lived deployment — it reveals garment
+  ids and timings (no personal data), but it is the ledger.
+
+The rules allow "a link **or** build", so the public repository plus the video already
+satisfy the testing-access field. Deploying is the stronger answer, not the only one.
+
+## 4 · How to check things yourself
 
 ```bash
-export CLOTHSY_API_KEY="clothsy_live_..."
+python3 -m pytest tests -q                       # 60 passed
+PYTHONPATH=. python3 tools/smoke_test.py         # 14 PASS, demo mode, no credits
+python3 tools/live_check.py --garment atelier-nine-linen-dress --size M   # needs the key
+python3 tools/capture_screenshots.py --live --photo app/static/demo/model.png
+python3 tools/record_demo_video.py --photo app/static/demo/model-c.png --size S \
+    --timings ../fitproof-video/timings.json --out-dir ../fitproof-video/take2
 ```
 
-Nothing else changes. `GET /api/health` will report `"live": true`.
+A repeat of a photo, garment and size that the app already rendered is served from the
+content-hash cache, so re-running the checks costs no credits.
 
-## 3. Demo mode first
+## What was verified on 2026-12-16 (the day the key arrived)
 
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python3 tools/make_demo_assets.py
-FLASK_APP=app python3 -m flask run --port 5055
-python3 -m pytest tests -q               # expect 58 passed
-PYTHONPATH=. python3 tools/smoke_test.py # expect 14 PASS
-```
-
-Walk the journey: a garment → measurements → verdict → upload
-`app/static/demo/figure.png` → try-on → save look → ledger. Demo composites are
-watermarked; that is intended.
-
-## 4. First live try-ons (this is the moment of truth)
-
-Two things are unverified until you do this, because they need the real service:
-
-1. **Does Clothsy accept the garment illustrations?** The API expects a product photo;
-   a flat vector illustration may come back as `GARMENT_REJECTED`. If it does, photograph
-   two or three real garments flat on a plain background and point the catalogue's
-   `image` field at those photos. Afterwards the demo uses real garments — which is
-   better for the video anyway.
-2. **How long does a try-on take here?** The docs say most finish under 30 s. Note the
-   actual latency on `/admin/credits`; it is one of the judging criteria.
-
-Watch the ledger after each run: a live success writes one row with 1 credit, a failure
-writes a row with 0 and the error code.
-
-## 5. Deploy or hand over a build
-
-See `docs/DEPLOY.md`. Judges need "testing access: a link or build, plus login details
-if private". There is no login, so a public URL is the whole answer.
-
-If you would rather not deploy, a recorded local demo plus the repository is weaker but
-allowed; the rules say "a link or build". A Render web service with a 1 GB disk takes
-about 15 minutes.
-
-## 6. Screenshots
-
-`screenshots/README.md` lists the five captures and what each must show. Take them from
-the running app, not from a mockup.
-
-## 7. Video
-
-`docs/DEMO-SCRIPT.md` has the shot list and timings. Must:
-
-- be 1–3 minutes and public on YouTube (Vimeo accepted);
-- explain **how the Clothsy API is used** — the four calls;
-- show the app running on the device it was built for (a browser is fine);
-- contain no third-party trademarks or copyrighted music. The demo garments are
-  fictional and logo-free, so this is already satisfied.
-
-## 8. Submit
-
-Use `SUBMISSION.md`. Fields: name, one line, track (**Try-On Commerce**), video URL,
-repository URL, demo URL, screenshots, built-with tags, and the long description
-sections. If the repository is private, share it with **hackthefashion@fabricvton.com**.
+- `GET /api/health` → `"live": true`, provider "Clothsy AI try-on".
+- The first call with the flat synthetic figure was rejected:
+  `PERSON_PHOTO_REJECTED — We couldn't see a face clearly`. It cost nothing, and it is
+  why the demo now uses synthetic model **photographs**. The garment side needed the same
+  treatment: a flat illustration is not a product photo, so each garment carries both
+  (`image` for the storefront and the demo composite, `photo` for the API).
+- Live try-ons: 17.5 s, 17.7 s, 18.0 s, 19.5 s, 19.7 s, 20.5 s — one credit each, six
+  rows in `/admin/credits`, 94 credits left.
+- The screenshots and the video in this repository come from those live runs, not from
+  demo mode.
 
 ## One thing worth asking the organisers
 
@@ -106,11 +93,3 @@ page's prize table lists $5,000 / $3,000 / $2,000 ($10,000 total). The submissio
 state an amount, so this does not block anything — but it is worth a Discord question
 before the deadline, because the answer changes how the two prizes below first place are
 described.
-
-## What to send back
-
-- The public demo URL (or "local only").
-- Confirmation of how many live try-ons worked, with the latency the ledger recorded.
-- Whether the garment illustrations were accepted, or you replaced them with photos.
-- The video URL.
-- Any error code the app showed, so the handling can be tightened.

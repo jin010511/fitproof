@@ -296,3 +296,31 @@ def test_too_large_upload_is_explained(app):
         )
     assert response.status_code == 413
     assert "too large" in response.get_data(as_text=True)
+
+
+def test_garment_upload_uses_the_product_photo(app):
+    """The try-on API gets the photograph, not the flat illustration (it rejects those)."""
+    from app.catalogue import get
+    from app.routes import _garment_for_api
+
+    with app.app_context():
+        garment = get(app.extensions["fitproof"].catalogue, "northwind-oxford-shirt")
+        data, content_type, filename = _garment_for_api(garment)
+
+    assert content_type == "image/jpeg"
+    assert filename.endswith(".jpg")
+    assert data[:2] == b"\xff\xd8"
+    assert garment["photo"] != garment["image"]
+
+
+def test_garment_upload_falls_back_to_the_illustration(app):
+    from app.routes import _garment_for_api
+
+    with app.app_context():
+        data, content_type, filename = _garment_for_api(
+            {"id": "x", "image": "garments/northwind-oxford-shirt.png"}
+        )
+
+    assert content_type == "image/png"
+    assert filename.endswith(".png")
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"

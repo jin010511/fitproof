@@ -63,6 +63,24 @@ Mechanisms, in `app/store.py` and `app/routes.py`:
 - Failed try-ons are not charged by the API and the app records 0 credits with the
   failure code, so the ledger and the API agree.
 
+## What the live runs changed (2026-12-16)
+
+Everything above was written against the docs. The day the key arrived it was checked
+against the service, and two things came back that the docs do not say:
+
+- A flat synthetic **figure** (`app/static/demo/figure.png`, geometric shapes) is rejected
+  with `PERSON_PHOTO_REJECTED — We couldn't see a face clearly`. A photograph of a person,
+  full length and well lit, is accepted. The demo now ships synthetic model photographs
+  (`app/static/demo/model*.png`), and the first rejection stays in the ledger as a row with
+  0 credits — the proof that a failure is not charged.
+- A flat garment **illustration** is not a product photo, so the catalogue carries both:
+  `image` (the logo-free illustration, used by the storefront and the demo composite) and
+  `photo` (the product photograph, uploaded to the API). `routes.py` → `_garment_for_api()`
+  picks the photo and its content type.
+
+Measured latency for a finished try-on: 17.5–20.5 s over six runs. Each one cost exactly
+one credit and each one is a row on `/admin/credits`.
+
 ## What the app does not do
 
 - No account, no shopper identity stored: the measurements live in the signed session

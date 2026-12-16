@@ -5,9 +5,9 @@
 {% block content %}
 <div class="layout-two">
   <div class="product-media">
-    <img src="{{ url_for('static', filename=garment.image) }}" alt="{{ garment.brand }} {{ garment.name }}">
+    <img src="{{ url_for('static', filename=garment.photo or garment.image) }}" alt="{{ garment.brand }} {{ garment.name }}">
     <p class="small" style="margin: 16px 0 0;">
-      Illustration of a fictional garment. {{ garment.fabric }}, {{ garment.stretch }} stretch.
+      Fictional garment, photographed for the prototype. {{ garment.fabric }}, {{ garment.stretch }} stretch.
     </p>
   </div>
 
@@ -35,7 +35,7 @@
             Height (cm, optional)
             <input type="number" step="1" min="130" max="220" name="height" value="{{ body.get('height', '') }}" placeholder="175">
           </label>
-          <label class="field">
+          <label class="field" style="grid-column: span 2;">
             How you like it
             <select name="preference">
               {% for key, target in fit_targets.items() %}

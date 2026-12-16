@@ -4,8 +4,8 @@ __pycache__/
 venv/
 data/fitproof.sqlite3
 data/results/
-screenshots/*.png
 .env
 .env.*
 .pytest_cache/
 .DS_Store
+media/

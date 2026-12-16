@@ -75,6 +75,14 @@ def _fit(garment: dict, body: dict, preference: str) -> dict:
     return recommend(garment, _body_as_numbers(body), preference)
 
 
+def _garment_for_api(garment: dict) -> tuple[bytes, str, str]:
+    """Return (bytes, content type, file name) for the garment image upload."""
+    relative = garment.get("photo") or garment["image"]
+    path = Path(current_app.static_folder) / relative
+    content_type = "image/jpeg" if path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+    return path.read_bytes(), content_type, path.name
+
+
 def _credits_left() -> int:
     config = current_app.config
     return max(config["MAX_CREDITS"] - _services().store.credits_spent(), 0)
@@ -224,7 +232,10 @@ def create_tryon():
             detail=f"0 of {current_app.config['MAX_CREDITS']} credits left.",
         ), 402
 
-    garment_png = (Path(current_app.static_folder) / garment["image"]).read_bytes()
+    # The try-on service wants a product photo of the garment. The catalogue's flat
+    # illustration is the fallback (and what the demo composite overlays), because a
+    # real API rejects an illustration as "no garment visible".
+    garment_image, garment_mime, garment_filename = _garment_for_api(garment)
     idempotency_key = hashlib.sha256(f"{cache_key}:{uuid.uuid4().hex}".encode()).hexdigest()[:48]
 
     try:
@@ -232,9 +243,11 @@ def create_tryon():
             person_jpeg=person_jpeg,
             garment=garment,
             size=size,
-            garment_png=garment_png,
+            garment_image=garment_image,
+            garment_mime=garment_mime,
+            garment_filename=garment_filename,
             idempotency_key=idempotency_key,
-        ) if svc.live else svc.provider.render(person_jpeg, garment, size, garment_png)
+        ) if svc.live else svc.provider.render(person_jpeg, garment, size, garment_image)
     except ClothsyError as error:
         svc.store.add_ledger("error", garment["id"], 0, f"{error.code}: {error.message}")
         return render_template(

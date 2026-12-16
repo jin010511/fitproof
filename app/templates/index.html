@@ -41,7 +41,7 @@
     {% for garment in garments %}
       <a class="card" href="{{ url_for('main.garment_detail', garment_id=garment.id) }}">
         <div class="card-media">
-          <img src="{{ url_for('static', filename=garment.image) }}" alt="{{ garment.brand }} {{ garment.name }}">
+          <img src="{{ url_for('static', filename=garment.photo or garment.image) }}" alt="{{ garment.brand }} {{ garment.name }}">
         </div>
         <div class="card-body">
           <span class="card-brand">{{ garment.brand }}</span>

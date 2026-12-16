@@ -4,8 +4,9 @@
 **Track:** Try-On Commerce
 **One line:** A virtual try-on that also tells you, size by size, whether the garment will actually fit — and shows the arithmetic.
 
-> Before submitting, fill in: the public demo URL, the video URL, and the repository
-> URL (or share the private repo with hackthefashion@fabricvton.com).
+> Status: the code, the live API runs, the screenshots and the 2:20 video are done. Two
+> fields are still open — the **video URL** (after the upload to YouTube) and a **public
+> demo URL** (optional; the repository plus the video satisfy "a link or build").
 
 ---
 
@@ -80,13 +81,17 @@ clear photo of one adult, full length").
   I/O, so it is tested against numbers calculated by hand.
 - **Pillow** for the pipeline: validation, orientation, resize, EXIF-stripping
   re-encode, thumbnails, and the mock composite.
+- **Two garment images per item**: the storefront and the demo composite use the flat
+  logo-free illustration; the API upload uses the product photograph. A real try-on
+  service rejects a flat illustration ("no garment visible"), which is exactly what
+  happened on the first live call, so the catalogue carries both.
 - **SQLite** for try-ons, the ledger and looks — one file, easy to inspect, no service
   to run for a prototype.
 - **Two renderers behind one interface** (`app/providers.py`): the live Clothsy provider
   and a local mock. The rest of the app does not know which one it is talking to, which
   is why the demo works before the API key arrives and why the tests never call the
   network.
-- **58 pytest tests plus a real-HTTP smoke test** (14 checks) that walks the shopper
+- **60 pytest tests plus a real-HTTP smoke test** (14 checks) that walks the shopper
   journey against a running server.
 
 ## Challenges
@@ -109,8 +114,12 @@ clear photo of one adult, full length").
 
 - A complete shopper journey — measure, verdict, try-on, save, share, delete — with no
   dead ends.
+- **Six live try-ons against the real Clothsy API**, each recorded in the ledger: 17.5 s,
+  17.7 s, 18.0 s, 19.5 s, 19.7 s and 20.5 s, one credit each. One rejected photo came back
+  as `PERSON_PHOTO_REJECTED` and cost nothing — that is the row the ledger shows in the
+  video.
 - Consent and deletion that are enforced in code, not just described in a policy.
-- 58 tests, including an API client tested for the retry and idempotency behaviour the
+- 60 tests, including an API client tested for the retry and idempotency behaviour the
   docs require, and a bug they caught (a retry losing its idempotency header).
 - A demo that runs and is honest with no API key at all.
 
@@ -130,27 +139,34 @@ clear photo of one adult, full length").
 
 ## Try it out
 
-- **Demo:** `TODO — public URL`
-- **Repository:** `TODO — URL (MIT)`
+- **Demo:** no public host yet — the repository and the video are the testing access the
+  rules allow ("a link or build"). `python3 tools/make_demo_assets.py && FLASK_APP=app
+  python3 -m flask run` runs it in demo mode in under a minute; with `CLOTHSY_API_KEY` set
+  it is live.
+- **Repository:** https://github.com/jin010511/fitproof (MIT)
+- **Video:** `TODO — YouTube URL after upload` (2:20, 1080p, English narration)
 - **Login:** none needed; the app stores nothing that identifies a shopper.
-- **Demo asset:** `app/static/demo/figure.png` is a synthetic figure, safe to use in
-  the demo video and screenshots.
+- **Demo assets:** `app/static/demo/model*.png` are synthetic model photographs and
+  `figure.png` is a synthetic figure — safe to use in the demo video and screenshots.
 
 ## Screenshots
 
 `screenshots/` — see `screenshots/README.md` for the five captures and what each must
 show (collection, fit verdict, try-on, saved look, credit ledger).
 
-## Video plan (1–3 minutes, judges stop at 3:00)
+## Video (2:20, 1080p, English)
 
-See `docs/DEMO-SCRIPT.md`. In short: the problem in 15 seconds, measurements to verdict
-in 25, try-on in 25, the size comparison and the share link in 15, and the credit ledger
-plus the API calls in 20 — then stop.
+`fitproof-demo-1080p.mp4` — a screen recording of the running app, narrated. The shot list
+and the exact narration are in `docs/video/narration.md`; the upload text is in
+`YOUTUBE.md`. Every number spoken is visible on screen in that shot.
 
 ## Honest notes for the judge
 
 - Every brand, garment and measurement chart is fictional; the logo-free illustrations
-  are generated from the catalogue's own colour data.
+  are generated from the catalogue's own colour data, and the garment photographs are
+  synthetic images generated for the prototype.
+- The shopper photographs used in the video and the screenshots are synthetic images
+  generated for the prototype. No real person's photo appears anywhere.
 - The try-on images in demo mode are local composites and are labelled as such on the
   image. Live images come from the Clothsy API and carry its AI label.
 - The return-risk label is a rule applied to the measurement comparison. The app never
