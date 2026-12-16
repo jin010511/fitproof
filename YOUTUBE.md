@@ -1,6 +1,6 @@
 # YouTube upload — FitProof demo video
 
-Upload `fitproof-demo-1080p.mp4` (1920×1080, 2:20, English narration, no music, no
+Upload `fitproof-demo-1080p.mp4` (1920×1080, 2:27, English narration, no music, no
 third-party logos). Set it **Public** (unlisted does not satisfy the Devpost rule, which
 asks for a public video on YouTube or Vimeo).
 
@@ -44,14 +44,15 @@ Honest notes
 - The return-risk label is a rule applied to the measurement comparison, not a model trained on return data.
 
 Chapters
-0:00 The problem
-0:20 Measurements to a size verdict
-0:45 The try-on, with consent
-1:01 The result and the fit verdict
-1:18 Saved look and share link
-1:31 The credit ledger
-1:51 The four API calls
-2:15 Closing
+0:00 The result, first
+0:09 The problem
+0:28 Measurements to a size verdict
+0:52 The try-on, with consent
+1:08 The result and the fit verdict
+1:25 Saved look and share link
+1:39 The credit ledger
+1:59 The four API calls
+2:23 Closing
 ```
 
 ## Tags / category

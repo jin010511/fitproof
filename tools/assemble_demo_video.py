@@ -45,13 +45,81 @@ def duration(path: pathlib.Path) -> float:
     return float(out)
 
 
+def prepend(args) -> int:
+    """Open an assembled video with a teaser clip cut out of it.
+
+    Judges skim the first seconds: the teaser shows the try-on and the verdict before the
+    story starts. The body's audio is delayed by the teaser's length, so nothing drifts.
+    """
+    source = pathlib.Path(args.prepend_from)
+    out = pathlib.Path(args.out)
+    work = source.parent / "build"
+    work.mkdir(parents=True, exist_ok=True)
+    if not args.prepend_audio:
+        raise SystemExit("--prepend-audio is required with --prepend-from")
+
+    body_duration = duration(source)
+    length = args.prepend_length
+    teaser = work / "teaser.mp4"
+    run([
+        "ffmpeg", "-y", "-loglevel", "error", "-ss", f"{args.prepend_start:.3f}",
+        "-t", f"{length:.3f}", "-i", str(source), "-an",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-r", "30", str(teaser),
+    ])
+
+    joined = work / "with-teaser.mp4"
+    run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(teaser), "-i", str(source),
+        "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", str(joined),
+    ])
+
+    delay = int(length * 1000)
+    teaser_audio = duration(pathlib.Path(args.prepend_audio))
+    total = body_duration + length
+    mixed = work / "with-teaser.m4a"
+    run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=r=44100:cl=stereo",
+        "-i", str(args.prepend_audio), "-i", str(source),
+        "-filter_complex",
+        (
+            f"[1:a]adelay=300|300,aresample=44100[t];"
+            f"[2:a]adelay={delay}|{delay},aresample=44100[b];"
+            "[0:a][t][b]amix=inputs=3:normalize=0:duration=first[a]"
+        ),
+        "-map", "[a]", "-c:a", "aac", "-b:a", "192k", str(mixed),
+    ])
+
+    run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-i", str(mixed),
+        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-shortest", "-movflags", "+faststart", str(out),
+    ])
+    print(f"teaser {teaser_audio:.2f}s spoken, clip {length:.2f}s, body {body_duration:.2f}s")
+    print(f"written {out} ({duration(out):.2f}s)")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Assemble the FitProof demo video.")
     parser.add_argument("--take", required=True, help="take directory with raw/ and marks.json")
     parser.add_argument("--audio", required=True, help="directory of narration mp3s (n1.mp3 …)")
     parser.add_argument("--out", required=True, help="output .mp4")
+    parser.add_argument(
+        "--prepend-from",
+        help="an already assembled mp4 to open with a teaser clip cut from it",
+    )
+    parser.add_argument("--prepend-start", type=float, default=0.0, help="teaser clip start (s)")
+    parser.add_argument("--prepend-length", type=float, default=6.0, help="teaser clip length (s)")
+    parser.add_argument("--prepend-audio", help="narration mp3 for the teaser")
     parser.add_argument("--keep-raw", action="store_true")
     args = parser.parse_args()
+
+    if args.prepend_from:
+        return prepend(args)
 
     take = pathlib.Path(args.take)
     audio_dir = pathlib.Path(args.audio)

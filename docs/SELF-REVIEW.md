@@ -65,8 +65,8 @@ What was still costing points:
 
 Changes: a 390 px media query (masthead stacks, product image capped at 62 vh); the result
 page states plainly that the size is recorded with the request and that the verdict is what
-changes per size; a 2:20 English screen-recorded video with narration that only states
-numbers visible on screen; `YOUTUBE.md`; honest notes about synthetic photography in
+changes per size; a 2:27 English screen-recorded video that opens on the try-on result
+before the story starts and narrates only numbers visible on screen; `YOUTUBE.md`; honest notes about synthetic photography in
 `SUBMISSION.md`, the README and the video description; a 60-test suite including the
 garment-image selection.
 

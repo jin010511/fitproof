@@ -1,6 +1,6 @@
 # Demo video shot list (1–3 minutes)
 
-> The video is made: `fitproof-demo-1080p.mp4`, 2:20, 1080p, English narration. The
+> The video is made: `fitproof-demo-1080p.mp4`, 2:27, 1080p, English narration. The
 > narration actually spoken is in `docs/video/narration.md`, with the timings, and the
 > upload text is in `YOUTUBE.md`. This file is the plan it was made from; keep it for the
 > next recording.

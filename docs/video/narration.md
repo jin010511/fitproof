@@ -5,6 +5,7 @@ number spoken here was measured on the run that is on screen; nothing is estimat
 
 | # | On screen | Line |
 | --- | --- | --- |
+| 0 | Result page (teaser) | This is a shopper's own photo in a shirt she has not bought, with the size verdict beside it. Here is how it works. |
 | 1 | Collection page | Online, two things decide whether you buy a garment: how it will look on you, and whether it will fit. Every shop answers the first with a picture, and the second with a size chart you have to interpret. FitProof puts both in one place, and shows its working. |
 | 2 | Garment page, measurements, verdict | This is the oxford shirt. I put in two measurements, chest ninety-eight and waist eighty-two, and the fit I like. It recommends size S and shows why: ten centimetres of ease at the chest, twenty-two at the waist. The same arithmetic runs for every size, so the size up is a decision I can check instead of trust. |
 | 3 | Photo upload and consent | Then the try-on. My photo is re-encoded before it leaves the server, which strips the metadata, location included. The button will not work without an adult confirmation and explicit consent. |
@@ -30,6 +31,10 @@ number spoken here was measured on the run that is on screen; nothing is estimat
 3. `tools/assemble_demo_video.py` cuts the ~20 s live try-on wait out of the recording
    (the browser sits on the previous frame for all of it), shifts the later marks by the
    same amount, lays the lines at their marks, and encodes one H.264/AAC mp4.
+4. A 7 s teaser of the result page is prepended afterwards
+   (`--prepend-from … --prepend-start 62.6 --prepend-length 7.2 --prepend-audio …`), so
+   the first seconds show what the app produces; the body's audio shifts by the teaser
+   length.
 
 Re-recording costs nothing as long as the size being tried is already in the cache; a
 new photo or size spends one credit.

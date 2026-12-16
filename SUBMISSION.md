@@ -4,7 +4,7 @@
 **Track:** Try-On Commerce
 **One line:** A virtual try-on that also tells you, size by size, whether the garment will actually fit — and shows the arithmetic.
 
-> Status: the code, the live API runs, the screenshots and the 2:20 video are done. Two
+> Status: the code, the live API runs, the screenshots and the 2:27 video are done. Two
 > fields are still open — the **video URL** (after the upload to YouTube) and a **public
 > demo URL** (optional; the repository plus the video satisfy "a link or build").
 
@@ -144,7 +144,7 @@ clear photo of one adult, full length").
   python3 -m flask run` runs it in demo mode in under a minute; with `CLOTHSY_API_KEY` set
   it is live.
 - **Repository:** https://github.com/jin010511/fitproof (MIT)
-- **Video:** `TODO — YouTube URL after upload` (2:20, 1080p, English narration)
+- **Video:** `TODO — YouTube URL after upload` (2:27, 1080p, English narration)
 - **Login:** none needed; the app stores nothing that identifies a shopper.
 - **Demo assets:** `app/static/demo/model*.png` are synthetic model photographs and
   `figure.png` is a synthetic figure — safe to use in the demo video and screenshots.
@@ -154,7 +154,7 @@ clear photo of one adult, full length").
 `screenshots/` — see `screenshots/README.md` for the five captures and what each must
 show (collection, fit verdict, try-on, saved look, credit ledger).
 
-## Video (2:20, 1080p, English)
+## Video (2:27, 1080p, English)
 
 `fitproof-demo-1080p.mp4` — a screen recording of the running app, narrated. The shot list
 and the exact narration are in `docs/video/narration.md`; the upload text is in

@@ -2,7 +2,7 @@
 
 Deadline: **2027-01-01 07:00 KST** (Dec 31, 22:00 UTC).
 
-Status on 2026-12-16: the code, the live API runs, the screenshots and the 2:20 English
+Status on 2026-12-16: the code, the live API runs, the screenshots and the 2:27 English
 video are done. Six live try-ons have been rendered and recorded in the ledger;
 94 of the 100 credits are left. What remains needs your YouTube account and your Devpost
 account.
@@ -17,7 +17,7 @@ account.
 
 ## 1 · YouTube
 
-The file is `fitproof-demo-1080p.mp4` (1920×1080, H.264/AAC, 2:20, English narration, no
+The file is `fitproof-demo-1080p.mp4` (1920×1080, H.264/AAC, 2:27, English narration, no
 music, no third-party logos). Upload it, set **Public**, and copy the watch URL into
 `SUBMISSION.md` → *Try it out* → *Video*. Title, description, tags and chapters are in
 `YOUTUBE.md`, ready to paste.
